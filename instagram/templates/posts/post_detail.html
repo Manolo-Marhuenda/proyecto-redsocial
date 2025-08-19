@@ -1,0 +1,75 @@
+{% extends 'general/layout.html' %}
+
+{% block head_title %}Binvenido a nuestro Instagram{% endblock %}
+
+{% block page_content %}
+
+{% load crispy_forms_tags %}
+
+<div class="container">
+    {% include '_includes/_menssages.html' %}
+    <h1>Detalle de publicación</h1>
+    <article class="col-12 col-sm-6 col-md-4">
+        <div class="bg-white border mt-2">
+        <div>
+            <div class="d-flex flex-row justify-content-between align-items-center p-2 border-bottom">
+                <div class="d-flex flex-row align-items-center feed-text px-2"><img class="rounded-circle" src="{{ post.user.profile.profile_picture.url }}" width="45">
+                    <div class="d-flex flex-column flex-wrap ml-2">
+                        <span class="font-weight-bold">{{ post.user }}</span>
+                        <span class="text-black-50 time">{{ post.created_at }}</span>
+                    </div>
+                </div>
+                <div class="feed-icon px-2"><i class="fa fa-ellipsis-v text-black-50"></i></div>
+            </div>
+        </div>
+        <div class="feed-image p-2 px-3">
+            <img class="img-fluid img-responsive" src="{{ post.image.url }}" width="100px">
+            <p>{{ post.caption}}</p>
+        </div>
+        <div class="text-center mt-2 mb-2">
+            <p><span id="nLikes">{{post.likes.all.count}}</span>
+                <a id="likeButton" href="{% url 'post_like_ajax' post.pk %}">
+                {% if request.user in post.likes.all %}
+                    <i class="bi bi-heart-fill"></i>
+                {% else %} 
+                    <i class="bi bi-heart"></i>
+                {% endif %}
+            </a></p>
+        </div>
+        <section class="comments">
+            <h5>Comentarios</h5>
+            {% if post.comments.all.count > 0 %}
+                {% for comment in post.comments.all %}
+                <article>
+                    <header>
+                        <p>Autor: <strong>{{ comment.user.username }}</strong></p> 
+                        <p>Creado el: {{ comment.created_at }}</p>
+                    </header>
+                    <div>
+                        <p>{{ comment.text }}</p>
+                    </div>
+                </article>
+                {% endfor %}
+            {%else %}
+                <p>No hay comentarios en esta publicación.</p>
+            {% endif %}
+            <div>
+                <h5>Nuevo comentario</h5>
+                <form action="" method="post">
+                    <div class="row">
+                        <div class="col-12 col">
+                            {% csrf_token %}
+                            {{ form.text| as_crispy_field }}
+                        </div>
+                        <div class="col-12 col">
+                            <button type="submit" class="btn btn-sm btn-primary">Publicar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </article>
+</div>
+
+
+{% endblock %}
